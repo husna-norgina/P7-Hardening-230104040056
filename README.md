@@ -1,9 +1,9 @@
-🌐 Praktikum 7 Web Service Engineering — Events API
+# 🌐 Praktikum 7 — Hardening & Observability RESTful API (Express.js)
 
-Menerapkan RESTful API dengan CRUD Lengkap pada Express.js untuk resource events.
-Project ini mengimplementasikan CRUD lengkap, validasi input, error handling global, endpoint info (/api/info), endpoint health (/api/health), serta hardening API (Helmet, CORS, Rate Limit, Logging, .env).
+Praktikum ini membahas **penerapan hardening dan observability pada RESTful API** menggunakan **Node.js dan Express.js**.  
+API dikembangkan untuk resource **events** dengan menerapkan **CRUD lengkap**, **validasi input**, **global error handling**, serta **keamanan dasar API** seperti Helmet, CORS, dan Rate Limiting.
 
-**Topik:** RESTful API — Praktikum 7 WSE
+**Topik:** Hardening & Observability RESTful API (Express.js)
 
 ---
 
@@ -17,9 +17,6 @@ Project ini mengimplementasikan CRUD lengkap, validasi input, error handling glo
 | Nama Mahasiswa     | Husna Norgina                                              |
 | NIM                | 230104040056                                               |
 | Kelas              | TI23B                                                      |
-| Digit Akhir NIM    | 6                                                          |
-| Resource           | events                                                     |
-| Field Utama        | title, date, location                                      |
 | Repo GitHub        | https://github.com/husna-norgina/P7-Hardening-230104040056 |
 | Tanggal Praktikum  | 17-11-2025                                                 |
 
@@ -27,140 +24,231 @@ Project ini mengimplementasikan CRUD lengkap, validasi input, error handling glo
 
 ## 🎯 Tujuan Praktikum
 
-1. Menerapkan middleware keamanan dasar: Helmet, Rate Limit, CORS.
-2. Menambahkan logging sistematis menggunakan Morgan.
-3. Menerapkan global error handling yang konsisten.
-4. Menggunakan environment variable (.env) untuk konfigurasi sensitif.
-5. Membuat endpoint monitoring API (/api/health).
-6. Menjaga struktur modular dari project Express.js.
+1. Menerapkan keamanan dasar pada RESTful API.
+2. Menambahkan logging dan observability pada API.
+3. Mengimplementasikan CRUD lengkap pada resource `events`.
+4. Menangani validasi input dan error secara global.
+5. Menyediakan endpoint monitoring API.
 
 ---
 
-## 🛠 Tools & Dependencies
+## 🛠 Tools & Environment
 
-**Kategori:** Tools / Library
-**Runtime:** Node.js 18+
-**Framework:** Express.js
-**Keamanan:** helmet, cors, express-rate-limit
-**Logging:** morgan (basic), winston (optional advanced)
-**Env Config:** dotenv
-**Testing:** Postman / Thunder Client
-**Dokumentasi:** Markdown (README.md) atau Swagger (optional)
-
----
-
-## 🧩 7 RESTful Principles yang diterapkan
-
-1. **Resource-Oriented URI**: `/api/events`, bukan `/getAllEvents`.
-2. **Proper HTTP Methods**: GET, POST, PUT, DELETE sesuai fungsinya.
-3. **Stateless Communication**: Server tidak menyimpan state sesi.
-4. **Consistent HTTP Status Codes**: 200, 201, 204, 400, 404, 500.
-5. **JSON Representation**: Semua response konsisten dalam format JSON.
-6. **Validation & Error Handling**: Middleware untuk input wajib dan global error handling.
-7. **Discoverability / Documentation-Friendly**: Endpoint `/api/info` memberikan metadata service.
+- Node.js 18+
+- Express.js
+- Helmet
+- CORS
+- express-rate-limit
+- dotenv
+- Morgan
+- Visual Studio Code
+- Postman / Thunder Client
+- GitHub
 
 ---
 
-## ⚙️ Struktur Project
+## 🧱 Arsitektur Sistem
 
-```
-P7-HARDENING-230104040056/
-├── evidence/
-├── node_modules/
-├── src/
-│   ├── controllers/
-│   │   └── events.controller.js
-│   ├── data/
-│   │   └── events.data.js
-│   ├── logs/
-│   │   └── access.log
-│   ├── middlewares/
-│   │   ├── errorHandler.js
-│   │   ├── limiter.js
-│   │   ├── logger.js
-│   │   └── validateEvent.js
-│   ├── routes/
-│   │   └── events.routes.js
-│   └── utils/
-│       └── env.js
-├── app.js
-├── .env
-├── package-lock.json
-├── package.json
-└── README.md
-```
+**Alur Sistem:**
+- Client (Postman / Thunder Client)
+- API Server (Express.js)
+- Router (`events.routes.js`)
+- Middleware (validasi, limiter, logger, error handler)
+- Data sementara (in-memory)
+- Response JSON ke client
+
+Arsitektur menggunakan pola **Client–Server** dengan struktur modular.
 
 ---
 
-## 🧩 Langkah Implementasi Singkat
-
-1. Buat project folder `P7-Hardening-230104040056`
-2. `npm init -y`
-3. Install dependencies:
-
-```
-npm install express helmet cors express-rate-limit dotenv morgan
-npm install nodemon --save-dev
-```
-
-4. Buat file & struktur folder seperti di atas
-5. Tambahkan CRUD endpoint di `events.routes.js`
-6. Gunakan middleware `validateEvent` di POST & PUT
-7. Tambahkan middleware `errorHandler` di akhir route
-8. Jalankan server:
-
-```
-npm run dev
-```
+## 🔁 Pengujian & Implementasi API
 
 ---
 
-## 🧾 Dokumentasi Endpoint
+### 🔵 1. GET — Ambil Semua Events
 
-| Method | Path                   | Deskripsi                  | Status Code / Response         |
-| ------ | ---------------------- | -------------------------- | ------------------------------ |
-| GET    | /api/events            | Ambil semua events         | 200 OK                         |
-| GET    | /api/events/:id        | Ambil event berdasarkan ID | 200 OK / 404 Not Found         |
-| POST   | /api/events            | Tambah event baru          | 201 Created / 400 Bad Request  |
-| PUT    | /api/events/:id        | Update seluruh field event | 200 OK / 400 Bad Request / 404 |
-| DELETE | /api/events/:id        | Hapus event                | 204 No Content / 404 Not Found |
-| GET    | /api/info              | Informasi service API      | 200 OK                         |
-| GET    | /api/health            | Mengecek status API        | 200 OK                         |
-| ANY    | endpoint tidak dikenal | Handler 404 global         | 404 Not Found                  |
-| ERROR  | internal server error  | Global Error Handler       | 500 Internal Server Error      |
+| Method | Endpoint       | Keterangan                |
+|--------|----------------|---------------------------|
+| GET    | `/api/events`  | Menampilkan seluruh event |
 
-> Semua hasil uji Postman dan laporan praktikum 7 disimpan di folder: `./evidence/`
+**Hasil:**
+
+![GET All Events](evidence/1-get-all.png)
+
+Menampilkan seluruh data events dalam format JSON.  
+Server merespons status `200 OK`.
 
 ---
 
-## 📊 Analisis
+### 🔵 2. GET — Ambil Event Berdasarkan ID
 
-* Semua endpoint CRUD berjalan sesuai spesifikasi.
-* Status code konsisten: 200, 201, 204, 400, 404, 500.
-* Middleware validasi mencegah input kosong.
-* Endpoint `/api/info` memberikan metadata API.
-* Middleware global error handling menangani error internal.
-* Struktur project modular dan mudah dipelihara.
+| Method | Endpoint           | Keterangan                     |
+|--------|--------------------|--------------------------------|
+| GET    | `/api/events/1`    | Menampilkan event tertentu     |
+
+**Hasil:**
+
+![GET Event by ID](evidence/2-get-by-id1.png)
+
+Menampilkan satu data event berdasarkan ID.  
+Server merespons status `200 OK`.
+
+---
+
+### 🔴 3. GET — Event Tidak Ditemukan (404)
+
+| Method | Endpoint           | Keterangan              |
+|--------|--------------------|-------------------------|
+| GET    | `/api/events/999`  | Event tidak ditemukan   |
+
+**Hasil:**
+
+![GET Event 404](evidence/3-get-by-id1-404.png)
+
+Event tidak ditemukan di server.  
+Server merespons status `404 Not Found`.
+
+---
+
+### 🔵 4. POST — Tambah Event Baru
+
+| Method | Endpoint       | Keterangan            |
+|--------|----------------|-----------------------|
+| POST   | `/api/events`  | Menambahkan event     |
+
+**Hasil:**
+
+![POST Event](evidence/4-post-new-events.png)
+
+Menambahkan data event baru ke server.  
+Server merespons status `201 Created`.
+
+---
+
+### 🔵 5. PUT — Update Event
+
+| Method | Endpoint           | Keterangan              |
+|--------|--------------------|-------------------------|
+| PUT    | `/api/events/1`    | Mengubah data event     |
+
+**Hasil:**
+
+![PUT Event](evidence/5-put-id1.png)
+
+Memperbarui data event berdasarkan ID.  
+Server merespons status `200 OK`.
+
+---
+
+### 🔵 6. DELETE — Hapus Event
+
+| Method | Endpoint           | Keterangan          |
+|--------|--------------------|---------------------|
+| DELETE | `/api/events/2`    | Menghapus event     |
+
+**Hasil:**
+
+![DELETE Event](evidence/6-del-id2.png)
+
+Menghapus data event dari server.  
+Server merespons status `204 No Content`.
+
+---
+
+### 🔵 7. GET — Info API
+
+| Method | Endpoint      | Keterangan             |
+|--------|---------------|------------------------|
+| GET    | `/api/info`   | Informasi API          |
+
+**Hasil:**
+
+![GET Info](evidence/7-get-info.png)
+
+Menampilkan metadata dan informasi API.  
+Server merespons status `200 OK`.
+
+---
+
+### 🔵 8. GET — Health Check
+
+| Method | Endpoint        | Keterangan           |
+|--------|-----------------|----------------------|
+| GET    | `/api/health`   | Cek status API       |
+
+**Hasil:**
+
+![Health Check](evidence/8-get-health.png)
+
+Menampilkan status API berjalan normal.  
+Server merespons status `200 OK`.
+
+---
+
+### 🔴 9. GET — Endpoint Tidak Dikenal (404 Global)
+
+| Method | Endpoint        | Keterangan           |
+|--------|-----------------|----------------------|
+| GET    | `/api/unknown`  | Endpoint tidak ada   |
+
+**Hasil:**
+
+![Global 404](evidence/9-get-any-endpoint.png)
+
+Endpoint tidak dikenali oleh server.  
+Server merespons status `404 Not Found`.
+
+---
+
+### 🔴 10. GET — Internal Server Error (500)
+
+| Method | Endpoint                  | Keterangan           |
+|--------|---------------------------|----------------------|
+| GET    | `/api/events/error/test`  | Simulasi error       |
+
+**Hasil:**
+
+![Internal Server Error](evidence/10-get-internal-server-error.png)
+
+Error internal berhasil ditangani oleh middleware global.  
+Server merespons status `500 Internal Server Error`.
+
+---
+
+## 📄 Laporan Praktikum 7
+
+[230104040056_Husna Norgina_P7.pdf](<evidence/230104040056_Husna Norgina_P7.pdf>)
+
+---
+
+> Semua screenshot hasil uji endpoint dan laporan praktikum disimpan pada folder:  
+> 📂 `./evidence/`
+
+---
+
+## 📊 Analisis Praktikum
+
+- CRUD resource `events` berjalan sesuai prinsip REST.
+- Status code HTTP digunakan secara konsisten.
+- Middleware keamanan (Helmet, CORS, Rate Limit) aktif.
+- Validasi input mencegah data tidak valid.
+- Global error handler mencegah server crash.
+- Endpoint `/api/info` dan `/api/health` mendukung observability API.
 
 ---
 
 ## ✅ Kesimpulan
 
-Praktikum 7 Web Service Engineering berhasil diterapkan untuk resource `events`. Semua endpoint berjalan sesuai prinsip RESTful, hardening API diterapkan (Helmet, CORS, Rate Limit), logging request aktif, validasi input & error handling global bekerja, response JSON konsisten, dan dokumentasi lengkap tersedia di README.md.
+Berdasarkan praktikum yang dilakukan, API `events` berhasil dikembangkan dengan menerapkan **hardening dan observability**. Seluruh endpoint CRUD berjalan dengan baik, keamanan API meningkat melalui middleware, error ditangani secara global, serta dokumentasi lengkap tersedia pada README.md.
 
 ---
 
-## 📌 Checklist Praktikum 7
+## 📌 Catatan
 
-* ✅ Security middleware (Helmet, CORS, Rate Limit) diterapkan
-* ✅ CRUD lengkap berjalan
-* ✅ Validasi input & error handling
-* ✅ Status code konsisten
-* ✅ Response JSON rapi
-* ✅ Endpoint /api/info & /api/health aktif
-* ✅ Handler 404 & 500 bekerja
-* ✅ Struktur folder sesuai template
-* ✅ Screenshot hasil uji Postman
-* ✅ Laporan praktikum 7
+- Data disimpan sementara (in-memory).
+- Pengujian dilakukan menggunakan Postman.
+- API dibuat untuk keperluan pembelajaran.
 
 ---
+
+📝 *Disusun oleh Husna Norgina (230104040056) — Praktikum 7 Web Service Engineering*
